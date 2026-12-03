@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './core/auth.guard';
+import { AdminAuctionDetail } from './pages/admin-auction-detail/admin-auction-detail';
 import { AdminHome } from './pages/admin-home/admin-home';
 import { Login } from './pages/login/login';
 import { OrganizerHome } from './pages/organizer-home/organizer-home';
@@ -10,6 +11,11 @@ export const routes: Routes = [
   {
     path: 'admin/auctions',
     component: AdminHome,
+    canActivate: [authGuard, roleGuard('ADMIN')]
+  },
+  {
+    path: 'admin/auctions/:id',
+    component: AdminAuctionDetail,
     canActivate: [authGuard, roleGuard('ADMIN')]
   },
   {

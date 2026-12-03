@@ -1,0 +1,12 @@
+.detail {
+  padding: 32px;
+}
+
+nav {
+  margin-bottom: 24px;
+}
+
+.lot {
+  border-top: 1px solid #ddd;
+  padding: 12px 0;
+}

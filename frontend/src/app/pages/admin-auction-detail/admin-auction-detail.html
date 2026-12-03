@@ -1,0 +1,23 @@
+<main class="detail">
+  <nav>
+    <a routerLink="/admin/auctions">Back to auctions</a>
+  </nav>
+
+  @if (detail(); as d) {
+    <h1>{{ d.title }}</h1>
+    <p>Category: {{ d.category }} | Organizer: {{ d.organizerName }} | Status: {{ d.status }}</p>
+    <p>Total revenue: <strong>{{ d.totalRevenue }}</strong></p>
+
+    @for (item of d.items; track item.id) {
+      <section class="lot">
+        <h2>Lot #{{ item.lotNumber }} - {{ item.title }} ({{ item.status }})</h2>
+        <p>Current price: {{ item.currentPrice }} | Winner: {{ item.winnerName ?? '-' }}</p>
+        <ul>
+          @for (bid of item.bids; track bid.id) {
+            <li>{{ bid.bidderName }} - {{ bid.amount }}</li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</main>
