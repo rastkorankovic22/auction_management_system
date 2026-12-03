@@ -1,0 +1,21 @@
+import { Routes } from '@angular/router';
+import { authGuard, roleGuard } from './core/auth.guard';
+import { AdminHome } from './pages/admin-home/admin-home';
+import { Login } from './pages/login/login';
+import { OrganizerHome } from './pages/organizer-home/organizer-home';
+
+export const routes: Routes = [
+  { path: 'login', component: Login },
+  {
+    path: 'admin/auctions',
+    component: AdminHome,
+    canActivate: [authGuard, roleGuard('ADMIN')]
+  },
+  {
+    path: 'organizer/auctions',
+    component: OrganizerHome,
+    canActivate: [authGuard, roleGuard('ORGANIZER')]
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: '**', redirectTo: 'login' }
+];
