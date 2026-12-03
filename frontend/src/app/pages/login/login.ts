@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -33,8 +34,8 @@ export class Login {
         const path = response.role === 'ADMIN' ? '/admin/auctions' : '/organizer/auctions';
         this.router.navigate([path]);
       },
-      error: () => {
-        this.errorMessage = 'Invalid email or password';
+      error: (error: HttpErrorResponse) => {
+        this.errorMessage = error.error?.message ?? 'Invalid email or password';
       }
     });
   }

@@ -3,12 +3,18 @@ import { authGuard, roleGuard } from './core/auth.guard';
 import { AdminHome } from './pages/admin-home/admin-home';
 import { Login } from './pages/login/login';
 import { OrganizerHome } from './pages/organizer-home/organizer-home';
+import { Users } from './pages/users/users';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
   {
     path: 'admin/auctions',
     component: AdminHome,
+    canActivate: [authGuard, roleGuard('ADMIN')]
+  },
+  {
+    path: 'admin/users',
+    component: Users,
     canActivate: [authGuard, roleGuard('ADMIN')]
   },
   {

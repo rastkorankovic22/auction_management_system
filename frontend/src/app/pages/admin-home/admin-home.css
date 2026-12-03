@@ -1,3 +1,10 @@
 .home {
   padding: 32px;
 }
+
+nav {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 24px;
+}

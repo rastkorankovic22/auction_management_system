@@ -1,0 +1,42 @@
+.page {
+  padding: 32px;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  max-width: 360px;
+  margin-bottom: 24px;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+}
+
+input, button {
+  font: inherit;
+  padding: 8px 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
+.error {
+  color: #9b1c1c;
+}

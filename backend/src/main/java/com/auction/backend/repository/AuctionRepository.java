@@ -16,4 +16,6 @@ public interface AuctionRepository extends JpaRepository<Auction, Long> {
     List<Auction> findByOrganizerIdAndStatus(Long organizerId, AuctionStatus status);
 
     boolean existsByOrganizerIdAndStatusIn(Long organizerId, Collection<AuctionStatus> statuses);
+
+    long countByOrganizerIdAndStatus(Long organizerId, AuctionStatus status);
 }

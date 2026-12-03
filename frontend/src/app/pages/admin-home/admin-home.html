@@ -1,5 +1,9 @@
 <main class="home">
+  <nav>
+    <a routerLink="/admin/auctions">Auctions</a>
+    <a routerLink="/admin/users">Users</a>
+    <button type="button" (click)="logout()">Log out</button>
+  </nav>
   <h1>Logged in as Admin</h1>
   <p>{{ fullName }}</p>
-  <button type="button" (click)="logout()">Log out</button>
 </main>

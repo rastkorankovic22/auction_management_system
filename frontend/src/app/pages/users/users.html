@@ -1,0 +1,59 @@
+<main class="page">
+  <nav>
+    <a routerLink="/admin/auctions">Auctions</a>
+    <a routerLink="/admin/users">Users</a>
+    <button type="button" (click)="logout()">Log out</button>
+  </nav>
+
+  <h1>Organizers</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <h2>New organizer</h2>
+    <label>
+      Full name
+      <input formControlName="fullName" />
+    </label>
+    <label>
+      Email
+      <input type="email" formControlName="email" />
+    </label>
+    <label>
+      Password
+      <input type="password" formControlName="password" />
+    </label>
+    <button type="submit">Create</button>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Active auctions</th>
+        <th>Finished auctions</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (organizer of organizers(); track organizer.id) {
+        <tr>
+          <td>{{ organizer.fullName }}</td>
+          <td>{{ organizer.email }}</td>
+          <td>{{ organizer.active ? 'Active' : 'Inactive' }}</td>
+          <td>{{ organizer.activeAuctions }}</td>
+          <td>{{ organizer.finishedAuctions }}</td>
+          <td>
+            <button type="button" (click)="setActive(organizer, !organizer.active)">
+              {{ organizer.active ? 'Deactivate' : 'Activate' }}
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</main>
