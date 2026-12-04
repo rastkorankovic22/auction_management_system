@@ -1,17 +1,30 @@
 <main class="login">
   <form [formGroup]="form" (ngSubmit)="submit()">
     <h1>Auction Management</h1>
+    <p class="subtitle">Sign in to continue</p>
+
     <label>
       Email
-      <input type="email" formControlName="email" />
+      <input type="email" formControlName="email" placeholder="name@example.com" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="field-error">Enter a valid email address</span>
+      }
     </label>
+
     <label>
       Password
-      <input type="password" formControlName="password" />
+      <input type="password" formControlName="password" placeholder="Password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="field-error">Password is required</span>
+      }
     </label>
-    @if (errorMessage) {
-      <p class="error">{{ errorMessage }}</p>
+
+    @if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
     }
-    <button type="submit">Sign in</button>
+
+    <button type="submit" class="primary" [disabled]="submitting()">
+      {{ submitting() ? 'Signing in...' : 'Sign in' }}
+    </button>
   </form>
 </main>

@@ -1,3 +1,66 @@
 .home {
-  padding: 32px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #1e2534;
+}
+
+.nav-links,
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.active-link {
+  font-weight: 600;
+  border-bottom: 2px solid #38bdf8;
+  padding-bottom: 2px;
+}
+
+.panel {
+  background: #131722;
+  border: 1px solid #22293a;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #0d1017;
+  border: 1px solid #22293a;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.card-top h3 {
+  margin-bottom: 0;
+}
+
+.muted {
+  color: #94a3b8;
+  margin-bottom: 0;
 }

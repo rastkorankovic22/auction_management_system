@@ -1,22 +1,66 @@
 <main class="detail">
-  <nav>
+  <nav class="topbar">
     <a routerLink="/admin/auctions">Back to auctions</a>
   </nav>
 
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
   @if (detail(); as d) {
-    <h1>{{ d.title }}</h1>
-    <p>Category: {{ d.category }} | Organizer: {{ d.organizerName }} | Status: {{ d.status }}</p>
-    <p>Total revenue: <strong>{{ d.totalRevenue }}</strong></p>
+    <section class="panel">
+      <div class="header-row">
+        <h1>{{ d.title }}</h1>
+        <span class="badge">{{ d.status }}</span>
+      </div>
+      @if (d.description) {
+        <p class="muted">{{ d.description }}</p>
+      }
+      <p class="meta">
+        Category: <strong>{{ d.category }}</strong> |
+        Organizer: <strong>{{ d.organizerName }}</strong> |
+        Total revenue: <strong>{{ d.totalRevenue }}</strong>
+      </p>
+    </section>
 
     @for (item of d.items; track item.id) {
-      <section class="lot">
-        <h2>Lot #{{ item.lotNumber }} - {{ item.title }} ({{ item.status }})</h2>
-        <p>Current price: {{ item.currentPrice }} | Winner: {{ item.winnerName ?? '-' }}</p>
-        <ul>
-          @for (bid of item.bids; track bid.id) {
-            <li>{{ bid.bidderName }} - {{ bid.amount }}</li>
-          }
-        </ul>
+      <section class="panel lot">
+        <div class="header-row">
+          <h2>Lot #{{ item.lotNumber }} - {{ item.title }}</h2>
+          <span
+            class="badge"
+            [class.badge-open]="item.status === 'OPEN' || item.status === 'SOLD'"
+            [class.badge-closed]="item.status === 'UNSOLD'">
+            {{ item.status }}
+          </span>
+        </div>
+        @if (item.description) {
+          <p class="muted">{{ item.description }}</p>
+        }
+        <p class="meta">
+          Starting price: <strong>{{ item.startingPrice }}</strong> |
+          Min increment: <strong>{{ item.minIncrement }}</strong> |
+          Current price: <strong>{{ item.currentPrice }}</strong> |
+          Winner: <strong>{{ item.winnerName ?? '-' }}</strong>
+        </p>
+
+        <h3>Bids ({{ item.bids.length }})</h3>
+        @if (item.bids.length > 0) {
+          <ul class="bids-list">
+            @for (bid of item.bids; track bid.id) {
+              <li>
+                <span><strong>{{ bid.bidderName }}</strong>{{ bid.bidderContact ? ' (' + bid.bidderContact + ')' : '' }}</span>
+                <span>{{ bid.amount }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">No bids placed for this lot.</p>
+        }
+      </section>
+    } @empty {
+      <section class="panel">
+        <p class="muted">No items in this auction.</p>
       </section>
     }
   }

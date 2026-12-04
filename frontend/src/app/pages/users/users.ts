@@ -24,6 +24,7 @@ export class Users {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
 
+  fullName = this.auth.fullName();
   organizers = signal<Organizer[]>([]);
   errorMessage = signal('');
 

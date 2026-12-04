@@ -1,7 +1,8 @@
 package com.auction.backend.controller;
 
-import com.auction.backend.exception.ConflictException;
-import com.auction.backend.exception.NotFoundException;
+import java.nio.file.AccessDeniedException;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -10,7 +11,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.Map;
+import com.auction.backend.exception.ConflictException;
+import com.auction.backend.exception.NotFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -44,5 +46,10 @@ public class ApiExceptionHandler {
                 .findFirst()
                 .orElse("Invalid request");
         return ResponseEntity.badRequest().body(Map.of("message", message));
+    }
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<Map<String, String>> accessDenied(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", ex.getMessage()));
     }
 }

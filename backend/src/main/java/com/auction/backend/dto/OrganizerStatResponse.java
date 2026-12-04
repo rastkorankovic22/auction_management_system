@@ -6,7 +6,9 @@ public record OrganizerStatResponse(
         Long organizerId,
         String organizerName,
         long totalAuctions,
+        long closedAuctions,
         long soldItems,
+        long unsoldItems,
         BigDecimal revenue
 ) {
 }

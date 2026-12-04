@@ -63,6 +63,7 @@ public class AdminAuctionService {
         return auctions.stream().map(this::toSummary).toList();
     }
 
+    @Transactional(readOnly = true)
     public AuctionDetailResponse getById(Long id) {
         Auction auction = findAuction(id);
         List<AuctionItem> items = auctionItemRepository.findByAuctionIdOrderByLotNumberAsc(id);
@@ -180,22 +181,35 @@ public class AdminAuctionService {
         auctionRepository.delete(auction);
     }
 
+    @Transactional(readOnly = true)
     public AdminStatsResponse stats() {
         List<Auction> closedAuctions = auctionRepository.findByStatus(AuctionStatus.CLOSED);
         List<Long> closedIds = closedAuctions.stream().map(Auction::getId).toList();
 
-        List<AuctionItem> soldItemsList = closedIds.isEmpty()
+        List<AuctionItem> closedItems = closedIds.isEmpty()
                 ? List.of()
-                : auctionItemRepository.findByAuctionIdInOrderByLotNumberAsc(closedIds).stream()
-                        .filter(item -> item.getStatus() == ItemStatus.SOLD)
-                        .toList();
+                : auctionItemRepository.findByAuctionIdInOrderByLotNumberAsc(closedIds);
+
+        List<AuctionItem> soldItemsList = closedItems.stream()
+                .filter(item -> item.getStatus() == ItemStatus.SOLD)
+                .toList();
+
+        List<AuctionItem> unsoldItemsList = closedItems.stream()
+                .filter(item -> item.getStatus() == ItemStatus.UNSOLD)
+                .toList();
 
         long soldItemsCount = soldItemsList.size();
+        long unsoldItemsCount = unsoldItemsList.size();
         BigDecimal totalRevenue = soldItemsList.stream()
                 .map(AuctionItem::getCurrentPrice)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         Map<Long, Long> soldByOrganizer = soldItemsList.stream()
+                .collect(Collectors.groupingBy(
+                        item -> item.getAuction().getOrganizer().getId(),
+                        Collectors.counting()));
+
+        Map<Long, Long> unsoldByOrganizer = unsoldItemsList.stream()
                 .collect(Collectors.groupingBy(
                         item -> item.getAuction().getOrganizer().getId(),
                         Collectors.counting()));
@@ -210,11 +224,18 @@ public class AdminAuctionService {
                         org.getId(),
                         org.getFullName(),
                         auctionRepository.countByOrganizerId(org.getId()),
+                        auctionRepository.countByOrganizerIdAndStatus(org.getId(), AuctionStatus.CLOSED),
                         soldByOrganizer.getOrDefault(org.getId(), 0L),
+                        unsoldByOrganizer.getOrDefault(org.getId(), 0L),
                         revenueByOrganizer.getOrDefault(org.getId(), BigDecimal.ZERO)))
                 .toList();
 
-        return new AdminStatsResponse(closedAuctions.size(), soldItemsCount, totalRevenue, byOrganizer);
+        return new AdminStatsResponse(
+                closedAuctions.size(),
+                soldItemsCount,
+                unsoldItemsCount,
+                totalRevenue,
+                byOrganizer);
     }
 
     private Auction findAuction(Long id) {

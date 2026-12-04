@@ -14,6 +14,7 @@ interface OrganizerOption {
 interface AuctionSummary {
   id: number;
   title: string;
+  description?: string | null;
   category: string;
   startTime: string;
   endTime: string;
@@ -22,10 +23,22 @@ interface AuctionSummary {
   organizerName: string;
 }
 
+interface OrganizerStat {
+  organizerId: number;
+  organizerName: string;
+  totalAuctions: number;
+  closedAuctions: number;
+  soldItems: number;
+  unsoldItems: number;
+  revenue: number;
+}
+
 interface AdminStats {
   heldAuctions: number;
   soldItems: number;
+  unsoldItems: number;
   totalRevenue: number;
+  byOrganizer: OrganizerStat[];
 }
 
 @Component({
@@ -41,8 +54,15 @@ export class AdminHome {
   fullName = this.auth.fullName();
   auctions = signal<AuctionSummary[]>([]);
   organizers = signal<OrganizerOption[]>([]);
-  stats = signal<AdminStats>({ heldAuctions: 0, soldItems: 0, totalRevenue: 0 });
+  stats = signal<AdminStats>({
+    heldAuctions: 0,
+    soldItems: 0,
+    unsoldItems: 0,
+    totalRevenue: 0,
+    byOrganizer: []
+  });
   errorMessage = signal('');
+  editingId = signal<number | null>(null);
 
   selectedStatus = signal('');
   selectedOrganizerId = signal('');
@@ -76,39 +96,71 @@ export class AdminHome {
     this.loadAuctions();
   }
 
-  create() {
+  startEdit(auction: AuctionSummary) {
+    this.errorMessage.set('');
+    this.editingId.set(auction.id);
+    this.form.setValue({
+      title: auction.title,
+      category: auction.category,
+      description: auction.description ?? '',
+      startTime: this.toInputDateTime(auction.startTime),
+      endTime: this.toInputDateTime(auction.endTime),
+      organizerId: auction.organizerId
+    });
+  }
+
+  cancelEdit() {
+    this.editingId.set(null);
+    this.form.reset({
+      title: '',
+      category: '',
+      description: '',
+      startTime: '',
+      endTime: '',
+      organizerId: null
+    });
+  }
+
+  save() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     this.errorMessage.set('');
     const raw = this.form.getRawValue();
-    this.http.post(`${API_URL}/admin/auctions`, {
-      ...raw,
+    const payload = {
+      title: raw.title,
+      category: raw.category,
+      description: raw.description || null,
+      startTime: this.normalizeDateTime(raw.startTime),
+      endTime: this.normalizeDateTime(raw.endTime),
       organizerId: Number(raw.organizerId)
-    }).subscribe({
+    };
+
+    const currentEditId = this.editingId();
+    const request$ = currentEditId
+      ? this.http.put(`${API_URL}/admin/auctions/${currentEditId}`, payload)
+      : this.http.post(`${API_URL}/admin/auctions`, payload);
+
+    request$.subscribe({
       next: () => {
-        this.form.reset({
-          title: '',
-          category: '',
-          description: '',
-          startTime: '',
-          endTime: '',
-          organizerId: null
-        });
+        this.cancelEdit();
         this.loadAuctions();
         this.loadStats();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage.set(err.error?.message ?? 'Could not create auction');
+        this.errorMessage.set(err.error?.message ?? 'Could not save auction');
       }
     });
   }
 
-  cancel(id: number) {
+  cancelAuction(id: number) {
     this.errorMessage.set('');
     this.http.patch(`${API_URL}/admin/auctions/${id}/cancel`, {}).subscribe({
       next: () => {
+        if (this.editingId() === id) {
+          this.cancelEdit();
+        }
         this.loadAuctions();
         this.loadStats();
       },
@@ -122,6 +174,9 @@ export class AdminHome {
     this.errorMessage.set('');
     this.http.delete(`${API_URL}/admin/auctions/${id}`).subscribe({
       next: () => {
+        if (this.editingId() === id) {
+          this.cancelEdit();
+        }
         this.loadAuctions();
         this.loadStats();
       },
@@ -129,6 +184,14 @@ export class AdminHome {
         this.errorMessage.set(err.error?.message ?? 'Could not delete auction');
       }
     });
+  }
+
+  private toInputDateTime(value: string) {
+    return value ? value.slice(0, 16) : '';
+  }
+
+  private normalizeDateTime(value: string) {
+    return value.length === 16 ? `${value}:00` : value;
   }
 
   private loadAuctions() {
@@ -150,7 +213,7 @@ export class AdminHome {
 
   private loadOrganizers() {
     this.http.get<OrganizerOption[]>(`${API_URL}/admin/users`).subscribe({
-      next: (list) => this.organizers.set(list.filter(u => u.active)),
+      next: (list) => this.organizers.set(list),
       error: () => {}
     });
   }

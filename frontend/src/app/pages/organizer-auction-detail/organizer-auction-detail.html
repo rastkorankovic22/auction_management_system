@@ -1,0 +1,184 @@
+<main class="detail">
+  <nav class="topbar">
+    <a routerLink="/organizer/auctions">Back to my auctions</a>
+  </nav>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (auction(); as a) {
+    <section class="panel">
+      <div class="header-row">
+        <div>
+          <h1>{{ a.title }}</h1>
+          @if (a.description) {
+            <p class="muted">{{ a.description }}</p>
+          }
+          <p class="meta">
+            Category: <strong>{{ a.category }}</strong> |
+            Revenue: <strong>{{ a.totalRevenue }}</strong>
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <span
+            class="badge"
+            [class.badge-draft]="a.status === 'DRAFT'"
+            [class.badge-active]="a.status === 'ACTIVE'"
+            [class.badge-closed]="a.status === 'CLOSED'"
+            [class.badge-cancelled]="a.status === 'CANCELLED'">
+            {{ a.status }}
+          </span>
+
+          @if (a.status === 'DRAFT') {
+            <button type="button" class="primary" (click)="startAuction()">Start auction</button>
+          }
+          @if (a.status === 'ACTIVE') {
+            <button type="button" class="danger" (click)="closeAuction()">Close auction</button>
+          }
+        </div>
+      </div>
+    </section>
+
+    @if (a.status === 'DRAFT') {
+      <section class="panel">
+        <h2>{{ editingItemId() ? 'Edit lot' : 'Add lot' }}</h2>
+        <form [formGroup]="itemForm" (ngSubmit)="saveItem()" class="item-form">
+          <label>
+            Lot #
+            <input type="number" formControlName="lotNumber" />
+            @if (itemForm.controls.lotNumber.touched && itemForm.controls.lotNumber.invalid) {
+              <span class="field-error">Lot number must be at least 1</span>
+            }
+          </label>
+
+          <label>
+            Title
+            <input formControlName="title" placeholder="Vintage Watch" />
+            @if (itemForm.controls.title.touched && itemForm.controls.title.invalid) {
+              <span class="field-error">Title is required</span>
+            }
+          </label>
+
+          <label>
+            Starting price
+            <input type="number" step="0.01" formControlName="startingPrice" />
+            @if (itemForm.controls.startingPrice.touched && itemForm.controls.startingPrice.invalid) {
+              <span class="field-error">Minimum price is 0.01</span>
+            }
+          </label>
+
+          <label>
+            Min increment
+            <input type="number" step="0.01" formControlName="minIncrement" />
+            @if (itemForm.controls.minIncrement.touched && itemForm.controls.minIncrement.invalid) {
+              <span class="field-error">Minimum increment is 0.01</span>
+            }
+          </label>
+
+          <label class="wide">
+            Description
+            <input formControlName="description" placeholder="Optional lot description" />
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="primary">
+              {{ editingItemId() ? 'Save lot changes' : 'Add lot' }}
+            </button>
+            @if (editingItemId()) {
+              <button type="button" (click)="cancelEditItem()">Cancel edit</button>
+            }
+          </div>
+        </form>
+      </section>
+    }
+
+    @for (item of a.items; track item.id) {
+      <section class="panel lot">
+        <div class="header-row">
+          <div>
+            <h2>Lot #{{ item.lotNumber }} - {{ item.title }}</h2>
+            @if (item.description) {
+              <p class="muted">{{ item.description }}</p>
+            }
+          </div>
+
+          <div class="header-actions">
+            <span
+              class="badge"
+              [class.badge-open]="item.status === 'OPEN' || item.status === 'SOLD'"
+              [class.badge-closed]="item.status === 'UNSOLD'">
+              {{ item.status }}
+            </span>
+
+            @if (a.status === 'DRAFT') {
+              <button type="button" (click)="startEditItem(item)">Edit</button>
+              <button type="button" class="danger" (click)="deleteItem(item.id)">Delete</button>
+            }
+
+            @if (a.status === 'ACTIVE' && item.status === 'OPEN') {
+              <button type="button" (click)="selectBidItem(item)">Place bid</button>
+              <button type="button" class="danger" (click)="closeItem(item.id)">Close lot</button>
+            }
+          </div>
+        </div>
+
+        <p class="meta">
+          Starting: <strong>{{ item.startingPrice }}</strong> |
+          Min increment: <strong>{{ item.minIncrement }}</strong> |
+          Current price: <strong>{{ item.currentPrice }}</strong> |
+          Winner: <strong>{{ item.winnerName ?? '-' }}</strong>
+        </p>
+
+        @if (a.status === 'ACTIVE' && item.status === 'OPEN' && selectedBidItemId() === item.id) {
+          <form [formGroup]="bidForm" (ngSubmit)="submitBid(item.id)" class="bid-form">
+            <label>
+              Bidder name
+              <input formControlName="bidderName" placeholder="Petar Petrovic" />
+              @if (bidForm.controls.bidderName.touched && bidForm.controls.bidderName.invalid) {
+                <span class="field-error">Bidder name is required</span>
+              }
+            </label>
+
+            <label>
+              Contact (optional)
+              <input formControlName="bidderContact" placeholder="+38160..." />
+            </label>
+
+            <label>
+              Bid amount
+              <input type="number" step="0.01" formControlName="amount" />
+              @if (bidForm.controls.amount.touched && bidForm.controls.amount.invalid) {
+                <span class="field-error">Amount must be greater than 0</span>
+              }
+            </label>
+
+            <div class="form-actions inline-actions">
+              <button type="submit" class="primary">Submit bid</button>
+              <button type="button" (click)="selectedBidItemId.set(null)">Cancel</button>
+            </div>
+          </form>
+        }
+
+        <h3>Bids ({{ item.bids.length }})</h3>
+        @if (item.bids.length > 0) {
+          <ul class="bids-list">
+            @for (bid of item.bids; track bid.id) {
+              <li>
+                <span><strong>{{ bid.bidderName }}</strong>{{ bid.bidderContact ? ' (' + bid.bidderContact + ')' : '' }}</span>
+                <span>{{ bid.amount }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">No bids yet.</p>
+        }
+      </section>
+    } @empty {
+      <section class="panel">
+        <p class="muted">No lots added yet.</p>
+      </section>
+    }
+  }
+</main>

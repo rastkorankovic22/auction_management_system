@@ -13,4 +13,8 @@ public interface AuctionItemRepository extends JpaRepository<AuctionItem, Long> 
     List<AuctionItem> findByAuctionIdInOrderByLotNumberAsc(Collection<Long> auctionIds);
 
     boolean existsByAuctionId(Long auctionId);
+
+    boolean existsByAuctionIdAndLotNumber(Long auctionId, Integer lotNumber);
+
+    boolean existsByAuctionIdAndLotNumberAndIdNot(Long auctionId, Integer lotNumber, Long id);
 }

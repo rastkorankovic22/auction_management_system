@@ -6,6 +6,7 @@ import java.util.List;
 public record AdminStatsResponse(
         long heldAuctions,
         long soldItems,
+        long unsoldItems,
         BigDecimal totalRevenue,
         List<OrganizerStatResponse> byOrganizer
 ) {

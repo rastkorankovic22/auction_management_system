@@ -1,59 +1,94 @@
 <main class="page">
-  <nav>
-    <a routerLink="/admin/auctions">Auctions</a>
-    <a routerLink="/admin/users">Users</a>
-    <button type="button" (click)="logout()">Log out</button>
+  <nav class="topbar">
+    <div class="nav-links">
+      <a routerLink="/admin/auctions">Auctions</a>
+      <a routerLink="/admin/users" class="active-link">Organizers</a>
+    </div>
+    <div class="nav-user">
+      <span>{{ fullName }}</span>
+      <button type="button" (click)="logout()">Log out</button>
+    </div>
   </nav>
 
   <h1>Organizers</h1>
-
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <h2>New organizer</h2>
-    <label>
-      Full name
-      <input formControlName="fullName" />
-    </label>
-    <label>
-      Email
-      <input type="email" formControlName="email" />
-    </label>
-    <label>
-      Password
-      <input type="password" formControlName="password" />
-    </label>
-    <button type="submit">Create</button>
-  </form>
 
   @if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>
   }
 
-  <table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Status</th>
-        <th>Active auctions</th>
-        <th>Finished auctions</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (organizer of organizers(); track organizer.id) {
+  <section class="panel">
+    <h2>New organizer</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Full name
+        <input formControlName="fullName" placeholder="Marko Markovic" />
+        @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+          <span class="field-error">Full name is required (max 100 chars)</span>
+        }
+      </label>
+
+      <label>
+        Email
+        <input type="email" formControlName="email" placeholder="organizer@example.com" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field-error">Enter a valid email address</span>
+        }
+      </label>
+
+      <label>
+        Password
+        <input type="password" formControlName="password" placeholder="At least 8 characters" />
+        @if (form.controls.password.touched && form.controls.password.errors?.['required']) {
+          <span class="field-error">Password is required</span>
+        } @else if (form.controls.password.touched && form.controls.password.errors?.['minlength']) {
+          <span class="field-error">Password must be at least 8 characters long</span>
+        }
+      </label>
+
+      <button type="submit" class="primary">Create organizer</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Organizer accounts</h2>
+    <table>
+      <thead>
         <tr>
-          <td>{{ organizer.fullName }}</td>
-          <td>{{ organizer.email }}</td>
-          <td>{{ organizer.active ? 'Active' : 'Inactive' }}</td>
-          <td>{{ organizer.activeAuctions }}</td>
-          <td>{{ organizer.finishedAuctions }}</td>
-          <td>
-            <button type="button" (click)="setActive(organizer, !organizer.active)">
-              {{ organizer.active ? 'Deactivate' : 'Activate' }}
-            </button>
-          </td>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Active auctions</th>
+          <th>Finished auctions</th>
+          <th>Action</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (organizer of organizers(); track organizer.id) {
+          <tr>
+            <td>{{ organizer.fullName }}</td>
+            <td>{{ organizer.email }}</td>
+            <td>
+              <span class="badge" [class.badge-active]="organizer.active" [class.badge-cancelled]="!organizer.active">
+                {{ organizer.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>{{ organizer.activeAuctions }}</td>
+            <td>{{ organizer.finishedAuctions }}</td>
+            <td>
+              <button
+                type="button"
+                [class.danger]="organizer.active"
+                (click)="setActive(organizer, !organizer.active)">
+                {{ organizer.active ? 'Deactivate' : 'Activate' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">No organizers created yet.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
 </main>

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { API_URL } from '../../core/api';
@@ -15,6 +15,7 @@ interface AuctionLotDetail {
   id: number;
   lotNumber: number;
   title: string;
+  description: string | null;
   startingPrice: number;
   minIncrement: number;
   currentPrice: number;
@@ -28,6 +29,8 @@ interface AuctionDetail {
   title: string;
   description: string | null;
   category: string;
+  startTime: string;
+  endTime: string;
   status: string;
   organizerName: string;
   totalRevenue: number;
@@ -45,12 +48,16 @@ export class AdminAuctionDetail {
   private route = inject(ActivatedRoute);
 
   detail = signal<AuctionDetail | null>(null);
+  errorMessage = signal('');
 
   constructor() {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.http.get<AuctionDetail>(`${API_URL}/admin/auctions/${id}`).subscribe({
-        next: (data) => this.detail.set(data)
+        next: (data) => this.detail.set(data),
+        error: (err: HttpErrorResponse) => {
+          this.errorMessage.set(err.error?.message ?? 'Could not load auction details');
+        }
       });
     }
   }
