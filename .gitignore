@@ -1,0 +1,11 @@
+﻿.project
+.classpath
+.settings/
+.idea/
+.vscode/
+.env
+*.env
+target/
+dist/
+node_modules/
+.DS_Store
